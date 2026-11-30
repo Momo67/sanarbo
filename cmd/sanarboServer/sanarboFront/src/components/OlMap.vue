@@ -105,7 +105,7 @@ import LayersControl from "./LayersControl.vue";
 import FeaturesControl from "./FeaturesControl.vue";
 import SearchTreeControlVue from "./SearchTreeControl.vue";
 import { createLausanneMap } from "./layers.js"
-import { getValidationColor } from './features.js';
+import { getValidationColor, findTreeToShow } from './features.js';
 import { DEFAULT_BASE_LAYER, BACKEND_URL, apiRestrictedUrl } from '../config.js';
 import { getLocalJwtTokenAuth } from './Login';
 
@@ -330,9 +330,13 @@ layers.value.push(essenceLayer);
 
 
 const displayed_features = ref([1, 5, 6, 7, 8, 9, 10, 11]);
+// tree hidden by the filters but shown by the last zoom, removed at the next zoom
+let zoomAddedTree = null;
 
 const filterFeatures = (selected, showOnlyValidated, showOnlyPublic) => {
   featureSource.clear();
+  // the tree shown by a zoom is gone, the filters decide again
+  zoomAddedTree = null;
 
   const filter = (query) => {
 
@@ -536,18 +540,11 @@ const getFeatures = async () => {
 }
 
 const zoomTreeById = (idTree, zoom) => {
-  const features = featureSource.getFeatures();
-  const length = features.length;
-  let tree = null;
+  // the target can be hidden by the current filters: it stays displayed until the next zoom or filter change
+  const { tree, added } = findTreeToShow(hiddenFeatureSource, featureSource, idTree, zoomAddedTree);
+  zoomAddedTree = added;
 
-  for (let count = 0; count < length; count++) {
-    if (features[count].get('idthing') === parseInt(idTree)) {
-      tree = features[count];
-      break;
-    }
-  }
-
-  if (tree) { 
+  if (tree) {
     const geometry = tree.getGeometry(); 
     
     if (geometry) {
