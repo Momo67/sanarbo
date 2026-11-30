@@ -442,6 +442,8 @@ func main() {
 	}
 
 	r := server.GetRestrictedGroup()
+	// must be added before the users routes: a group middleware only applies to routes registered after it
+	r.Use(checkUniqueUserExternalId(pgExternalIdStore{db: db}, l, defaultSecuredApi))
 	users.RegisterHandlers(r, &userService)
 
 	r.GET("/secret", yourService.restricted)
