@@ -2,7 +2,6 @@ package main
 
 import (
 	"embed"
-	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -12,9 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database/pgx/v5"
-	"github.com/golang-migrate/migrate/v4/source/iofs"
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	"github.com/lao-tseu-is-alive/go-cloud-k8s-common-libs/pkg/config"
@@ -24,27 +20,27 @@ import (
 	"github.com/lao-tseu-is-alive/go-cloud-k8s-common-libs/pkg/metadata"
 	"github.com/lao-tseu-is-alive/go-cloud-k8s-common-libs/pkg/tools"
 	"github.com/lao-tseu-is-alive/go-cloud-k8s-user-group/pkg/users"
+	"github.com/lao-tseu-is-alive/sanarbo/cmd/sanarboServer/db/migrations"
 	"github.com/lao-tseu-is-alive/sanarbo/pkg/trees"
 	"github.com/lao-tseu-is-alive/sanarbo/pkg/version"
 	"github.com/microcosm-cc/bluemonday"
 )
 
 const (
-	APP                        = "sanarbo"
-	defaultPort                = 9999
-	defaultDBPort              = 5432
-	defaultDBIp                = "127.0.0.1"
-	defaultDBSslMode           = "prefer"
-	defaultReadTimeout         = 10 * time.Second // max time to read request from the client
-	defaultWebRootDir          = "sanarboFront/dist/"
-	defaultSqlDbMigrationsPath = "db/migrations"
-	defaultSecuredApi          = "/goapi/v1"
-	defaultAdminUser           = "goadmin"
-	defaultAdminEmail          = "goadmin@yourdomain.org"
-	defaultAdminId             = 960901
-	charsetUTF8                = "charset=UTF-8"
-	MIMEHtml                   = "text/html"
-	MIMEHtmlCharsetUTF8        = MIMEHtml + "; " + charsetUTF8
+	APP                 = "sanarbo"
+	defaultPort         = 9999
+	defaultDBPort       = 5432
+	defaultDBIp         = "127.0.0.1"
+	defaultDBSslMode    = "prefer"
+	defaultReadTimeout  = 10 * time.Second // max time to read request from the client
+	defaultWebRootDir   = "sanarboFront/dist/"
+	defaultSecuredApi   = "/goapi/v1"
+	defaultAdminUser    = "goadmin"
+	defaultAdminEmail   = "goadmin@yourdomain.org"
+	defaultAdminId      = 960901
+	charsetUTF8         = "charset=UTF-8"
+	MIMEHtml            = "text/html"
+	MIMEHtmlCharsetUTF8 = MIMEHtml + "; " + charsetUTF8
 
 	// debug level would log the JWT token of every request (go-cloud-k8s-common-libs jwt middleware)
 	defaultLogLevel = golog.InfoLevel
@@ -54,12 +50,6 @@ const (
 //
 //go:embed sanarboFront/dist/*
 var content embed.FS
-
-// sqlMigrations holds our db migrations sql files using https://github.com/golang-migrate/migrate
-// in the line above you SHOULD have the same path  as const defaultSqlDbMigrationsPath
-//
-//go:embed db/migrations/*.sql
-var sqlMigrations embed.FS
 
 type Service struct {
 	Logger golog.MyLogger
@@ -348,22 +338,8 @@ func main() {
 	}
 	metadataService.SetServiceVersionOrFail(version.APP, version.VERSION)
 
-	// https://github.com/golang-migrate/migrate
-	d, err := iofs.New(sqlMigrations, defaultSqlDbMigrationsPath)
-	if err != nil {
-		l.Fatal("💥💥 error doing iofs.New for db migrations  error: %v\n", err)
-	}
-	m, err := migrate.NewWithSourceInstance("iofs", d, strings.Replace(dbDsn, "postgres", "pgx5", 1))
-	if err != nil {
-		l.Fatal("💥💥 error doing migrate.NewWithSourceInstance(iofs, dbURL:%s)  error: %v\n", redactDsnPassword(dbDsn), err)
-	}
-
-	err = m.Up()
-	if err != nil {
-		//if err == m.
-		if !errors.Is(err, migrate.ErrNoChange) {
-			l.Fatal("💥💥 error doing migrate.Up error: %v\n", err)
-		}
+	if err := migrations.Up(dbDsn); err != nil {
+		l.Fatal("💥💥 error doing db migrations on %s, error: %v\n", redactDsnPassword(dbDsn), err)
 	}
 
 	myVersionReader := goHttpEcho.NewSimpleVersionReader(
