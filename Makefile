@@ -29,7 +29,10 @@ APP_EXECUTABLE := $(APP_NAME)Server
 APP_REVISION := $(shell git describe --dirty --always)
 BUILD := $(shell date -u '+%Y-%m-%d_%I:%M:%S%p')
 PACKAGES := $(shell go list ./... | grep -v /vendor/)
-LDFLAGS := -ldflags "-X ${APP_REPOSITORY}/pkg/version.REVISION=${APP_REVISION} -X ${APP_REPOSITORY}/pkg/version.BuildStamp=${BUILD}"
+# -X needs the Go import path of the package (module path from go.mod), which can differ from APP_REPOSITORY:
+# with a wrong path, go build silently ignores -X and the binary keeps REVISION and BuildStamp "unknown"
+GO_MODULE := $(shell go list -m)
+LDFLAGS := -ldflags "-X ${GO_MODULE}/pkg/version.REVISION=${APP_REVISION} -X ${GO_MODULE}/pkg/version.BuildStamp=${BUILD}"
 #$(info $$LDFLAGS = $(LDFLAGS) )
 # version used to generate pkg/trees/*.gen.go, another version would silently rewrite them
 OAPI_CODEGEN_VERSION := v2.3.0
