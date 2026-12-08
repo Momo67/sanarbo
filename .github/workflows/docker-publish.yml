@@ -44,6 +44,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # the tags are needed by git describe for the version information
+          fetch-depth: 0
 
       # same values as the Makefile ldflags, computed once for the binary and the image
       - name: Version information
