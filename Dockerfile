@@ -20,7 +20,7 @@ COPY cmd/sanarboServer/sanarboFront/dist ./cmd/sanarboServer/sanarboFront/dist
 COPY pkg ./pkg
 
 # version information shown by /info, given with --build-arg like the Makefile ldflags
-# (there is no git in this image): REVISION=$(git describe --dirty --always) BUILD_STAMP=$(date -u '+%Y-%m-%d_%I:%M:%S%p')
+# (there is no git in this image): REVISION=$(git describe --tags --dirty --always) BUILD_STAMP=$(date -u '+%Y-%m-%d_%I:%M:%S%p')
 ARG REVISION=unknown
 ARG BUILD_STAMP=unknown
 

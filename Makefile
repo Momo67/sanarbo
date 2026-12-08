@@ -26,7 +26,7 @@ endif
 # uncomment line above to debug the value of env variable
 #$(info $$ENV_EXISTS = $(ENV_EXISTS) )
 APP_EXECUTABLE := $(APP_NAME)Server
-APP_REVISION := $(shell git describe --dirty --always)
+APP_REVISION := $(shell git describe --tags --dirty --always)
 BUILD := $(shell date -u '+%Y-%m-%d_%I:%M:%S%p')
 PACKAGES := $(shell go list ./... | grep -v /vendor/)
 # -X needs the Go import path of the package (module path from go.mod), which can differ from APP_REPOSITORY:

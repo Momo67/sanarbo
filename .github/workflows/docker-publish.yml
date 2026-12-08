@@ -48,11 +48,13 @@ jobs:
           # the tags are needed by git describe for the version information
           fetch-depth: 0
 
-      # same values as the Makefile ldflags, computed once for the binary and the image
+      # same values as the Makefile ldflags, computed once for the binary and the image.
+      # --tags: on a tag push, actions/checkout replaces the annotated tag by a lightweight one,
+      # which git describe ignores without --tags (v2.4.4 got REVISION v2.4.3-4-g09276de)
       - name: Version information
         id: version
         run: |
-          echo "revision=$(git describe --dirty --always)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git describe --tags --dirty --always)" >> "$GITHUB_OUTPUT"
           echo "build_stamp=$(date -u '+%Y-%m-%d_%I:%M:%S%p')" >> "$GITHUB_OUTPUT"
       - name: Set env
         run: echo "RELEASE_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
