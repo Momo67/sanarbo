@@ -8,20 +8,20 @@ APP_VERSION := $(shell grep -E 'VERSION\s+=' $(VER_SOURCE_CODE)| awk '{ print $$
 APP_REPOSITORY := $(shell grep -E 'REPOSITORY\s+=' $(VER_SOURCE_CODE)| awk '{ print $$3 }'  | tr -d '"')
 $(info  Found APP_NAME:'$(APP_NAME)', APP_VERSION:'$(APP_VERSION)', APP_REPOSITORY:'$(APP_REPOSITORY)',  in file: $(VER_SOURCE_CODE) )
 ifneq ("$(wildcard .env)","")
-	ENV_EXISTS := "TRUE"
-	include .env
-	# next line allows to export env variables to external process (like your Go app)
-	export $(shell sed 's/=.*//' .env)
+  ENV_EXISTS := "TRUE"
+  include .env
+  # next line allows to export env variables to external process (like your Go app)
+  export $(shell sed 's/=.*//' .env)
 else
-	$(warning .env file was not found using default values for undefined variables )
-	ENV_EXISTS := "FALSE"
-	DB_DRIVER ?= postgres
-	DB_HOST ?= 127.0.0.1
-	DB_PORT ?= 5432
-	DB_NAME ?= sanarbo
-	DB_USER ?= sanarbo
-	# DB_PASSWORD should be defined in your env or in github secrets
-	DB_SSL_MODE ?= disable
+  $(warning .env file was not found using default values for undefined variables )
+  ENV_EXISTS := "FALSE"
+  DB_DRIVER ?= postgres
+  DB_HOST ?= 127.0.0.1
+  DB_PORT ?= 5432
+  DB_NAME ?= sanarbo
+  DB_USER ?= sanarbo
+  # DB_PASSWORD should be defined in your env or in github secrets
+  DB_SSL_MODE ?= disable
 endif
 # uncomment line above to debug the value of env variable
 #$(info $$ENV_EXISTS = $(ENV_EXISTS) )
