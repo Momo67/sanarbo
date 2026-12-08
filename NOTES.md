@@ -30,13 +30,24 @@ Working notes for sanarbo: what to check before deploying, open questions and fo
 ## Follow-ups
 
 - **bcrypt cost in production**: since PR #18, hashes move from cost 4 to cost 12 at each user's next login.
-  Locally on 2026-11-30, 37 of 40 users were still at cost 4. To check production:
+  The admin from `.env` always stays at cost 4: user-group resets it at every startup.
+  `go_user` records no last login, so unused accounts cannot be told apart.
+
+  | Date       | Database   | Active users | Cost 4 | Cost 12 |
+  |------------|------------|-------------:|-------:|--------:|
+  | 2026-11-30 | local      |           40 |     37 |       3 |
+  | 2026-12-08 | production |           55 |     39 |      16 |
+
+  Next step: count again around 2027-01-08, then review with the business teams the accounts still at cost 4
+  (disable unused ones, or force a password change). Read-only queries:
 
   ```sql
-  SELECT substr(password_hash, 1, 7) AS cost, count(*)
+  SELECT substring(password_hash FROM 5 FOR 2) AS bcrypt_cost, is_active, count(*) AS users
   FROM go_user
-  WHERE is_active
-  GROUP BY 1;
+  GROUP BY 1, 2
+  ORDER BY 2 DESC, 1;
+
+  SELECT username FROM go_user WHERE is_active AND password_hash LIKE '$2a$04$%' ORDER BY username;
   ```
 
 - **go-cloud-k8s-user-group v0.3.4**: unmaintained, and it blocks go-cloud-k8s-common-libs at v0.3.24.
