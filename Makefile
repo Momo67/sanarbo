@@ -58,7 +58,11 @@ run: check-env openapi-codegen
 
 .PHONY: build
 ## build:	will compile your server app binary and place it in the bin sub-folder
-build: check-env clean test openapi-codegen
+build: check-env clean test openapi-codegen build-binary
+
+.PHONY: build-binary
+## build-binary:	will only compile the server binary in the bin sub-folder (no tests, no code generation), also used by the CI for the GitHub release
+build-binary:
 	@echo "  >  Building your app binary inside bin directory..."
 	CGO_ENABLED=0 go build ${LDFLAGS} -a -o bin/$(APP_EXECUTABLE) ./cmd/$(APP_EXECUTABLE)
 
