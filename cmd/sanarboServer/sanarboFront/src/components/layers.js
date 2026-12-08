@@ -59,7 +59,7 @@ const setBaseLayer = (olMap, baseLayerName) => {
 };
 
 
-function getWmtsSource (WMTSCapabilitiesParsed, layerName) {
+export function getWmtsSource (WMTSCapabilitiesParsed, layerName, year = 0) {
 		const localDebug = false;
 		if (localDebug) console.log(`layerName: ${layerName}`);
 		const WMTSOptions = optionsFromCapabilities(WMTSCapabilitiesParsed, {
@@ -69,15 +69,20 @@ function getWmtsSource (WMTSCapabilitiesParsed, layerName) {
 				style: 'default',
 				crossOrigin: 'anonymous',
 		});
+		if (year > 0) {
+				// optionsFromCapabilities uses the <Dimension> Default value (Time=current for swisstopo),
+				// so the year must be forced in the dimensions used to fill the {Time} URL template
+				WMTSOptions.dimensions = { ...WMTSOptions.dimensions, Time: `${year}` };
+		}
 		return new OlSourceWMTS(WMTSOptions);
 }
 
-function createBaseOlLayerTile (parsedWmtsCapabilities, title, layerName, visible = false) {
+function createBaseOlLayerTile (parsedWmtsCapabilities, title, layerName, visible = false, year = 0) {
 		return new OlLayerTile({
 				title,
 				type: 'base',
 				visible,
-				source: getWmtsSource(parsedWmtsCapabilities, layerName),
+				source: getWmtsSource(parsedWmtsCapabilities, layerName, year),
 		});
 }
 
@@ -127,6 +132,30 @@ async function getWmtsBaseLayers (url) {
 
       arrWmtsLayers.push(
         {
+          title: 'Orthophoto Region 2020 (SWISSTOPO)',
+          type: 'base',
+          layer: 'ch.swisstopo.swissimage-product',
+          tile: createBaseOlLayerTile(
+                  WMTSCapabilitiesParsedSWISSTOPO,
+                  'Orthophoto Region 2020',
+                  'ch.swisstopo.swissimage-product',
+                  (defaultBaseLayer === 'ch.swisstopo.swissimage-product'),
+                  2020,
+                ),
+          textStyle: {
+            fill: {
+              color: [255, 255, 255],
+            },
+            stroke: {
+              color: [0, 0, 0],
+              width: 0.5
+            }
+          }
+        }
+      );
+
+      arrWmtsLayers.push(
+        {
           title: 'Lidar 2016',
           type: 'base',
           layer: 'orthophotos_ortho_lidar_2016',
@@ -146,29 +175,6 @@ async function getWmtsBaseLayers (url) {
               width: 0.5
             }
             */
-          }
-        }
-      );
-
-      arrWmtsLayers.push(
-        {
-          title: 'Lidar 2012',
-          type: 'base',
-          layer: 'orthophotos_ortho_lidar_2012',
-          tile: createBaseOlLayerTile(
-                  WMTSCapabilitiesParsed,
-                  'Orthophoto 2012',
-                  'orthophotos_ortho_lidar_2012',
-                  (defaultBaseLayer === 'orthophotos_ortho_lidar_2012'),
-                ),
-          textStyle: {
-            fill: {
-              color: [255, 255, 255],
-            },
-            stroke: {
-              color: [0, 0, 0],
-              width: 0.5
-            }
           }
         }
       );
