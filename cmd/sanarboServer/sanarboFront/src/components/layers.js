@@ -181,29 +181,6 @@ async function getWmtsBaseLayers (url) {
 
       arrWmtsLayers.push(
         {
-          title: 'Lidar 2012',
-          type: 'base',
-          layer: 'orthophotos_ortho_lidar_2012',
-          tile: createBaseOlLayerTile(
-                  WMTSCapabilitiesParsed,
-                  'Orthophoto 2012',
-                  'orthophotos_ortho_lidar_2012',
-                  (defaultBaseLayer === 'orthophotos_ortho_lidar_2012'),
-                ),
-          textStyle: {
-            fill: {
-              color: [255, 255, 255],
-            },
-            stroke: {
-              color: [0, 0, 0],
-              width: 0.5
-            }
-          }
-        }
-      );
-
-      arrWmtsLayers.push(
-        {
           title: 'Plan Ville',
           type: 'base',
           layer: 'fonds_geo_osm_bdcad_couleur',
