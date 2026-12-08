@@ -19,6 +19,19 @@ Working notes for sanarbo: what to check before deploying, open questions and fo
 - **Groups** (PR #13): `object_admin`, `object_editor` and `object_validator` must exist and be active.
   Migration 000006 creates `object_validator`.
 
+## Releasing
+
+1. Bump `VERSION` in `pkg/version/version.go` (and `VERSION` in `sanarboFront/src/config.js`, then rebuild `dist/`),
+   commit and push to `main`, not to a feature branch.
+2. `make release`: builds, tests, then creates and pushes the annotated tag `vX.Y.Z`.
+3. The tag starts `docker-publish.yml` (PR #33, #34, #36): tests, then the binary (`make build-binary`) and the image
+   on ghcr.io with the same REVISION and BuildStamp, then the GitHub release titled `X.Y.Z` with notes generated
+   from the merged pull requests and the binary `sanarboServer (linux amd64)`.
+   If the release already exists (made by hand), the binary is only uploaded to it.
+
+The production runs this binary in a systemd service; the image is published too.
+Check the version of a binary with `go version -m sanarboServer` or `/info` on the server.
+
 ## Open questions
 
 - Is `treesValidatedToUpdate` (XML export to Goeland) still used by an external job?
@@ -50,6 +63,11 @@ Working notes for sanarbo: what to check before deploying, open questions and fo
   SELECT username FROM go_user WHERE is_active AND password_hash LIKE '$2a$04$%' ORDER BY username;
   ```
 
+- **REVISION of the next release**: check that its binary and image show exactly the tag.
+  The v2.4.3 and v2.4.4 release binaries and images show a wrong REVISION (`ec2edb6-dirty`, `v2.4.3-4-g09276de`),
+  fixed by PR #34 and #36; their code is right.
+- **GitHub Actions on Node 20**: the CI warns that `actions/checkout@v4`, `setup-go@v5` and the docker actions
+  target the deprecated Node 20 and are forced to run on Node 24; upgrade them when new major versions are out.
 - **go-cloud-k8s-user-group v0.3.4**: unmaintained, and it blocks go-cloud-k8s-common-libs at v0.3.24.
   Going further means vendoring `pkg/users` into sanarbo.
   Its `UserCreate` error response also dumps the whole user, including `password_hash`.
