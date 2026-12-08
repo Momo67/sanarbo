@@ -19,8 +19,16 @@ COPY cmd/sanarboServer ./cmd/sanarboServer
 COPY cmd/sanarboServer/sanarboFront/dist ./cmd/sanarboServer/sanarboFront/dist
 COPY pkg ./pkg
 
-# Build the Go app
-RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o sanarboServer ./cmd/sanarboServer
+# version information shown by /info, given with --build-arg like the Makefile ldflags
+# (there is no git in this image): REVISION=$(git describe --dirty --always) BUILD_STAMP=$(date -u '+%Y-%m-%d_%I:%M:%S%p')
+ARG REVISION=unknown
+ARG BUILD_STAMP=unknown
+
+# Build the Go app; -X needs the module path from go.mod
+RUN GO_MODULE=$(go list -m) && \
+    CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo \
+    -ldflags "-X ${GO_MODULE}/pkg/version.REVISION=${REVISION} -X ${GO_MODULE}/pkg/version.BuildStamp=${BUILD_STAMP}" \
+    -o sanarboServer ./cmd/sanarboServer
 
 
 ######## Start a new stage  #######
