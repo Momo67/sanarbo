@@ -147,5 +147,8 @@ Once checked, empty this section for the following release.
   ```
 
 - Frontend tests: `npx vitest run --environment jsdom` in `cmd/sanarboServer/sanarboFront`.
+- Frontend dev (`npm run dev`) calls `VITE_BACKEND_URL` from `.env.development` (`http://localhost:9999`).
+  To use the dev server instead of the running service, set it in `.env.development.local` (not committed):
+  `VITE_BACKEND_URL='http://localhost:9998'`, with `PORT=9998` in the repository `.env`.
 - `dist/` is embedded in the binary: rebuild it with `npx vite build` after any frontend change.
 - `go test` caches results: use `go clean -testcache` after a database change.
