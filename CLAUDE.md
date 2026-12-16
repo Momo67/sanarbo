@@ -37,7 +37,7 @@ go clean -testcache           # test results are cached, even when the database 
 Frontend (`cmd/sanarboServer/sanarboFront`, Node from `.node-version`):
 
 ```sh
-npm run dev                                   # vite on :5173, talks to the backend on http://localhost:9999
+npm run dev                                   # vite on :5173, backend VITE_BACKEND_URL (.env.development, override in .env.development.local)
 npx vite build                                # writes dist/, which is committed and embedded in the Go binary
 npx vitest run --environment jsdom            # all frontend tests
 npx vitest run --environment jsdom src/components/__tests__/TreeForm.spec.js
@@ -70,7 +70,7 @@ After a frontend change, rebuild `dist/` and commit it with the change: the serv
   The migrations only create `tree_mobile`, the dictionary tables and the user/group tables.
 - `pkg/version/version.go` holds `APP`, `VERSION`, `REPOSITORY`; `REVISION` and `BuildStamp` are set by the Makefile ldflags with the module path from `go list -m`.
 - `cmd/emp_mdp_to_go_user` is a separate Go module (own `go.mod`): build and test it from its directory.
-- Frontend: `src/config.js` sets `BACKEND_URL` (localhost:9999 in dev, the page origin in production).
+- Frontend: `src/config.js` sets `BACKEND_URL` (`VITE_BACKEND_URL` in dev, default localhost:9999; the page origin in production).
   `src/composables/FetchData.js` (`useFetch`) returns `status` and the backend error message.
   `OlMap.vue` draws the trees; `TreeForm.vue` and `TreeValidation.vue` edit and validate them.
 
