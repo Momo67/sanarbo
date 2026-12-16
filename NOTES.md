@@ -82,6 +82,20 @@ gh auth login -h github.com
 gh --version
 ```
 
+## Next release
+
+Merged since v2.4.4, to check once the next tag is released and deployed:
+
+- **Tree search** (PR #40): with the "public trees" filter, searching a private tree by id with the magnifier zooms on
+  it and shows it, instead of "Aucun arbre trouvé" (same as the zoom button of the validation list, PR #25).
+- **Checksum** (PR #39): the release holds `sanarboServer.sha256`, and `sha256sum -c sanarboServer.sha256`
+  prints `sanarboServer: OK` next to the downloaded binary.
+- **REVISION** (PR #36): the binary and the image show exactly the tag (`go version -m sanarboServer` or `/info`).
+  The v2.4.3 and v2.4.4 release binaries and images show a wrong REVISION (`ec2edb6-dirty`, `v2.4.3-4-g09276de`);
+  their code is right.
+
+Once checked, empty this section for the following release.
+
 ## Open questions
 
 - Is `treesValidatedToUpdate` (XML export to Goeland) still used by an external job?
@@ -113,9 +127,6 @@ gh --version
   SELECT username FROM go_user WHERE is_active AND password_hash LIKE '$2a$04$%' ORDER BY username;
   ```
 
-- **REVISION of the next release**: check that its binary and image show exactly the tag.
-  The v2.4.3 and v2.4.4 release binaries and images show a wrong REVISION (`ec2edb6-dirty`, `v2.4.3-4-g09276de`),
-  fixed by PR #34 and #36; their code is right.
 - **GitHub Actions on Node 20**: the CI warns that `actions/checkout@v4`, `setup-go@v5` and the docker actions
   target the deprecated Node 20 and are forced to run on Node 24; upgrade them when new major versions are out.
 - **go-cloud-k8s-user-group v0.3.4**: unmaintained, and it blocks go-cloud-k8s-common-libs at v0.3.24.
