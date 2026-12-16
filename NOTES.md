@@ -37,16 +37,20 @@ Check the version of a binary with `go version -m sanarboServer` or `/info` on t
 With `curl`, no GitHub account needed (the repository is public); the simplest on a server:
 
 ```sh
-curl -fL -o sanarboServer https://github.com/Momo67/sanarbo/releases/latest/download/sanarboServer
+curl -fL -O https://github.com/Momo67/sanarbo/releases/latest/download/sanarboServer
+curl -fL -O https://github.com/Momo67/sanarbo/releases/latest/download/sanarboServer.sha256
+sha256sum -c sanarboServer.sha256   # must print: sanarboServer: OK
 chmod +x sanarboServer
 ```
 
 For a given version, replace `latest/download` by `download/v2.4.4`.
+Releases before v2.4.5 have no `.sha256` file.
 
 With `gh` (it must be logged in, even for a public repository); without a tag it takes the latest release:
 
 ```sh
-gh release download --repo Momo67/sanarbo --pattern sanarboServer   # or: gh release download v2.4.4 ...
+gh release download --repo Momo67/sanarbo --pattern 'sanarboServer*'   # or: gh release download v2.4.4 ...
+sha256sum -c sanarboServer.sha256
 chmod +x sanarboServer
 ```
 
