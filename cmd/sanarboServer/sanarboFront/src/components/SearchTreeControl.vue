@@ -128,8 +128,10 @@ const urlStreets = backendUrl + "thing/streets";
 const urlBuildings = backendUrl + "thing/buildings";
 
 const props = defineProps({
-  featureSource: {
-    type: Object,
+  // findTree(idthing) returns the feature of the tree, or null: OlMap searches all loaded trees, and shows the
+  // tree when the current filters hide it (private tree, other status)
+  findTree: {
+    type: Function,
     required: true
   },
   showSearchTrees: {
@@ -231,16 +233,7 @@ const swissProjection = reactive(new OlProjection({
 const wktFormat = new WKT();
 
 const searchTreeById = (idTree) => {
-  const features = props.featureSource.getFeatures();
-  const length = features.length;
-  let tree = null;
-  for (let count = 0; count < length; count++) {
-    if (features[count].get('idthing') === parseInt(idTree)) {
-      tree = features[count];
-      break;
-    }
-  }
-  return { feature: tree, zoom: 12 };
+  return { feature: props.findTree(idTree), zoom: 12 };
 }
 
 const getZoomLevel = (surface) => {
@@ -297,7 +290,7 @@ const submitForm = async () => {
     center = await searchBuildingCenter(idAddress.value);
   }
 
-  if (center.feature !== null) {
+  if (center != null && center.feature != null) {
     emit('coords-found', {
       coords: center.feature.getGeometry().getCoordinates(),
       zoom: center.zoom

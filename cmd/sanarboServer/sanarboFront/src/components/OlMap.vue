@@ -43,7 +43,7 @@
 
     <SearchTreeControlVue 
       :show-search-trees="showSearchTrees" 
-      :feature-source="featureSource"
+      :find-tree="showTreeById"
       class="ol-custom search-control" 
       @show-changed="controlSearchTreeOnClick" 
       @coords-found="coordsFound"
@@ -539,10 +539,16 @@ const getFeatures = async () => {
   filterFeatures(selected, showOnlyValidated, showOnlyPublic);
 }
 
-const zoomTreeById = (idTree, zoom) => {
-  // the target can be hidden by the current filters: it stays displayed until the next zoom or filter change
+// showTreeById returns the tree among all loaded trees, or null. The tree can be hidden by the current filters:
+// it stays displayed until the next zoom or search, or filter change
+const showTreeById = (idTree) => {
   const { tree, added } = findTreeToShow(hiddenFeatureSource, featureSource, idTree, zoomAddedTree);
   zoomAddedTree = added;
+  return tree;
+}
+
+const zoomTreeById = (idTree, zoom) => {
+  const tree = showTreeById(idTree);
 
   if (tree) {
     const geometry = tree.getGeometry(); 
