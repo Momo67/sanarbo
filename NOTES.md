@@ -32,6 +32,52 @@ Working notes for sanarbo: what to check before deploying, open questions and fo
 The production runs this binary in a systemd service; the image is published too.
 Check the version of a binary with `go version -m sanarboServer` or `/info` on the server.
 
+### Download and install a release binary
+
+With `curl`, no GitHub account needed (the repository is public); the simplest on a server:
+
+```sh
+curl -fL -o sanarboServer https://github.com/Momo67/sanarbo/releases/latest/download/sanarboServer
+chmod +x sanarboServer
+```
+
+For a given version, replace `latest/download` by `download/v2.4.4`.
+
+With `gh` (it must be logged in, even for a public repository); without a tag it takes the latest release:
+
+```sh
+gh release download --repo Momo67/sanarbo --pattern sanarboServer   # or: gh release download v2.4.4 ...
+chmod +x sanarboServer
+```
+
+Install it in place of the running one:
+
+```sh
+sudo systemctl stop sanarbo
+sudo install -m 755 sanarboServer /usr/local/bin/sanarboServer
+sudo systemctl start sanarbo
+```
+
+### Install gh
+
+The Debian package (`sudo apt install gh`) is old: with 2.46, `gh pr edit` fails on the Projects (classic) deprecation.
+Use the GitHub apt repository instead; it replaces the Debian package and `apt upgrade` keeps it up to date:
+
+```sh
+(type -p wget >/dev/null || (sudo apt update && sudo apt install wget -y)) \
+  && sudo mkdir -p -m 755 /etc/apt/keyrings \
+  && out=$(mktemp) && wget -nv -O"$out" https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  && cat "$out" | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg > /dev/null \
+  && sudo chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+  && sudo mkdir -p -m 755 /etc/apt/sources.list.d \
+  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+     | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+  && sudo apt update \
+  && sudo apt install gh -y
+gh auth login -h github.com
+gh --version
+```
+
 ## Open questions
 
 - Is `treesValidatedToUpdate` (XML export to Goeland) still used by an external job?
