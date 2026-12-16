@@ -2,8 +2,8 @@ import { Log } from './log/index';
 
 export const APP = 'sanarboFront';
 export const APP_TITLE = 'Goéland';
-export const VERSION = '2.4.4';
-export const BUILD_DATE = '2026-12-08';
+export const VERSION = '2.4.5';
+export const BUILD_DATE = '2026-12-16';
 // eslint-disable-next-line no-undef
 export const DEV = process.env.NODE_ENV === 'development';
 // eslint-disable-next-line no-restricted-globals
